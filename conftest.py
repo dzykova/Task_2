@@ -4,6 +4,7 @@ import random
 import string
 import uuid
 from urls import BASE_URL
+from API import CREATE_USER_API, LOGIN_USER_API, UPDATE_USER_API
 
 @pytest.fixture
 def new_user():
@@ -34,11 +35,11 @@ def new_user():
         "password": payload["password"]
     }
 
-    response_login = requests.post(f"{BASE_URL}/api/auth/login", data=payload_login)
+    response_login = requests.post(f"{BASE_URL}{LOGIN_USER_API}", data=payload_login)
 
     if response_login.status_code == 200:
         accessToken = response_login.json()["accessToken"]
-        requests.delete(f"{BASE_URL}/api/auth/user", headers={'Authorization': accessToken})
+        requests.delete(f"{BASE_URL}{UPDATE_USER_API}", headers={'Authorization': accessToken})
 
 @pytest.fixture
 def user():
@@ -61,7 +62,7 @@ def user():
         "name": name
     }
 
-    response = requests.post(f"{BASE_URL}/api/auth/register", data=payload)
+    response = requests.post(f"{BASE_URL}{CREATE_USER_API}", data=payload)
     accessToken = response.json()["accessToken"]
 
     yield {
@@ -70,4 +71,4 @@ def user():
     }
 
     # teardown
-    requests.delete(f"{BASE_URL}/api/auth/user", headers={'Authorization': accessToken})
+    requests.delete(f"{BASE_URL}{UPDATE_USER_API}", headers={'Authorization': accessToken})
