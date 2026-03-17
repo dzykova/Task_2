@@ -1,6 +1,7 @@
 import requests
 from data.order_data import OrderData
 from urls import BASE_URL
+from API import CREATE_ORDER_API, LOGIN_USER_API
 import allure
 
 class TestGetOrdersList:
@@ -9,19 +10,19 @@ class TestGetOrdersList:
     def test_get_orders_list_athorized_user_positive(self, user):
 
         with allure.step('Отправляем запрос на логин пользователя'):
-            response_login = requests.post(f"{BASE_URL}/api/auth/login", data=user)
+            response_login = requests.post(f"{BASE_URL}{LOGIN_USER_API}", data=user)
 
         with allure.step('Сохраняем accessToken'):
             accessToken = response_login.json()["accessToken"]
 
         with allure.step('Отправляем запрос на создание заказа #1'):
-            requests.post(f"{BASE_URL}/api/orders", json=OrderData.ORDER_DATA_1, headers={'Authorization': accessToken})
+            requests.post(f"{BASE_URL}{CREATE_ORDER_API}", json=OrderData.ORDER_DATA_1, headers={'Authorization': accessToken})
 
         with allure.step('Отправляем запрос на создание заказа #2'):
-            requests.post(f"{BASE_URL}/api/orders", json=OrderData.ORDER_DATA_1, headers={'Authorization': accessToken})
+            requests.post(f"{BASE_URL}{CREATE_ORDER_API}", json=OrderData.ORDER_DATA_1, headers={'Authorization': accessToken})
 
         with allure.step('Отправляем запрос на получение списка заказов с accessToken'):
-            response = requests.get(f"{BASE_URL}/api/orders", headers={'Authorization': accessToken})
+            response = requests.get(f"{BASE_URL}{CREATE_ORDER_API}", headers={'Authorization': accessToken})
 
         r = response.json()
 
@@ -35,10 +36,10 @@ class TestGetOrdersList:
     def test_get_orders_list_unathorized_user_negative(self):
 
         with allure.step('Отправляем запрос на создание заказа'):
-            requests.post(f"{BASE_URL}/api/orders", json=OrderData.ORDER_DATA_1)
+            requests.post(f"{BASE_URL}{CREATE_ORDER_API}", json=OrderData.ORDER_DATA_1)
 
         with allure.step('Отправляем запрос на получение списка заказов'):
-            response = requests.get(f"{BASE_URL}/api/orders")
+            response = requests.get(f"{BASE_URL}{CREATE_ORDER_API}")
 
         r = response.json()
 

@@ -2,6 +2,7 @@ import pytest
 import requests
 from data.user_data import UserData
 from urls import BASE_URL
+from API import CREATE_USER_API
 import allure
 
 class TestCreateUser:
@@ -10,7 +11,7 @@ class TestCreateUser:
     def test_create_user_positive(self, new_user):
 
         with allure.step('Отправляем запрос на создание пользователя'):
-            response = requests.post(f"{BASE_URL}/api/auth/register", data=new_user)
+            response = requests.post(f"{BASE_URL}{CREATE_USER_API}", data=new_user)
 
         r = response.json()
 
@@ -33,7 +34,7 @@ class TestCreateUser:
     def test_create_user_without_required_field_negative(self, payload):
 
         with allure.step('Отправляем запрос на создание пользователя'):
-            response = requests.post(f"{BASE_URL}/api/auth/register", data=payload)
+            response = requests.post(f"{BASE_URL}{CREATE_USER_API}", data=payload)
 
         r = response.json()
 
@@ -46,10 +47,10 @@ class TestCreateUser:
     def test_create_user_duplicate_negative(self, new_user):
 
         with allure.step('Отправляем запрос на создание пользователя'):
-            response = requests.post(f"{BASE_URL}/api/auth/register", data=new_user)        
+            response = requests.post(f"{BASE_URL}{CREATE_USER_API}", data=new_user)        
 
         with allure.step('Повторно отправляем запрос на создание пользователя с такими же данными как в предыдущем шаге'):
-            response_duplicate = requests.post(f"{BASE_URL}/api/auth/register", data=new_user)
+            response_duplicate = requests.post(f"{BASE_URL}{CREATE_USER_API}", data=new_user)
 
         r = response_duplicate.json()
 
